@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FleetOps Design System — Preview</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--color-surface-page);
+        color: var(--color-text-primary);
+        font-family: var(--font-family-sans);
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-body);
+      }
+
+      header.page-header {
+        background: var(--color-brand-max);
+        color: var(--color-surface);
+        padding: var(--space-8) var(--space-8) var(--space-6);
+      }
+      header.page-header h1 {
+        margin: 0 0 var(--space-2);
+        font-size: var(--font-size-display);
+        font-weight: var(--font-weight-bold);
+        letter-spacing: -0.01em;
+      }
+      header.page-header p {
+        margin: 0;
+        opacity: 0.78;
+        font-size: var(--font-size-small);
+        max-width: 56rem;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--space-6) var(--space-8) var(--space-8);
+      }
+
+      section {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: var(--space-6);
+        margin-bottom: var(--space-5);
+        box-shadow: var(--shadow-card);
+      }
+
+      section h2 {
+        margin: 0 0 var(--space-1);
+        font-size: var(--font-size-title);
+        font-weight: var(--font-weight-bold);
+      }
+      section h3 {
+        margin: var(--space-5) 0 var(--space-3);
+        font-size: var(--font-size-subtitle);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-text-secondary);
+      }
+      section .section-desc {
+        margin: 0 0 var(--space-4);
+        color: var(--color-text-subtle);
+        font-size: var(--font-size-small);
+      }
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: var(--space-3);
+      }
+      .swatch {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        background: var(--color-surface);
+      }
+      .swatch .chip { height: 64px; }
+      .swatch .meta {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--font-size-caption);
+      }
+      .swatch .meta .name {
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-text-primary);
+      }
+      .swatch .meta .hex {
+        color: var(--color-text-subtle);
+        font-family: var(--font-family-mono);
+        margin-top: 2px;
+      }
+
+      .type-specimen {
+        border-top: 1px dashed var(--color-border);
+        padding: var(--space-3) 0;
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: var(--space-4);
+        align-items: baseline;
+      }
+      .type-specimen:first-of-type { border-top: 0; }
+      .type-specimen .label {
+        font-size: var(--font-size-caption);
+        color: var(--color-text-subtle);
+        font-family: var(--font-family-mono);
+      }
+
+      .spacing-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+      }
+      .spacing-row .label {
+        width: 100px;
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-caption);
+        color: var(--color-text-subtle);
+      }
+      .spacing-row .bar {
+        background: var(--color-brand);
+        height: 12px;
+        border-radius: var(--radius-xs);
+      }
+
+      .demo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: var(--space-4);
+      }
+      .demo-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        padding: var(--space-5);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        min-height: 110px;
+      }
+      .demo-card .demo-label {
+        font-size: var(--font-size-caption);
+        color: var(--color-text-subtle);
+        font-family: var(--font-family-mono);
+      }
+      .demo-card .demo-name { font-weight: var(--font-weight-semibold); }
+
+      .tag-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        font-size: var(--font-size-caption);
+        font-weight: var(--font-weight-semibold);
+        border-radius: var(--radius-xs);
+        text-transform: capitalize;
+      }
+
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: var(--space-3);
+      }
+      .category-card {
+        position: relative;
+        border-radius: var(--radius-sm);
+        padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+        overflow: hidden;
+      }
+      .category-card::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 4px;
+      }
+      .category-card .name {
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-small);
+      }
+      .category-card .hex {
+        margin-top: 2px;
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-caption);
+        color: var(--color-text-secondary);
+      }
+
+      footer {
+        text-align: center;
+        padding: var(--space-6);
+        color: var(--color-text-subtle);
+        font-size: var(--font-size-caption);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>FleetOps Design System</h1>
+      <p>
+        Visual reference for the FleetOps design system. Every color, type
+        size, spacing step, shadow, and radius below is rendered straight from
+        <code>tokens.css</code>. Tags use the exact bg/fg/border values from
+        the application's status constants.
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Brand</h2>
+        <p class="section-desc">Brand blue primary scale. Use <code>--color-brand</code> for primary actions and links.</p>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-brand-max)"></div>
+            <div class="meta"><div class="name">brand-max</div><div class="hex">#002D58</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-brand-dark)"></div>
+            <div class="meta"><div class="name">brand-dark</div><div class="hex">#004F9A</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-brand)"></div>
+            <div class="meta"><div class="name">brand (primary)</div><div class="hex">#0071DC</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-brand-low)"></div>
+            <div class="meta"><div class="name">brand-low</div><div class="hex">#80B8EE</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-brand-minimum)"></div>
+            <div class="meta"><div class="name">brand-minimum</div><div class="hex">#E6F1FC</div></div>
+          </div>
+        </div>
+
+        <h3>Text + Surface (Neutrals)</h3>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-text-primary)"></div>
+            <div class="meta"><div class="name">text-primary</div><div class="hex">#2E2F32</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-text-secondary)"></div>
+            <div class="meta"><div class="name">text-secondary</div><div class="hex">#46474A</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-text-subtle)"></div>
+            <div class="meta"><div class="name">text-subtle</div><div class="hex">#74767C</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-text-default-tag)"></div>
+            <div class="meta"><div class="name">text-default-tag</div><div class="hex">#515357</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-border)"></div>
+            <div class="meta"><div class="name">border</div><div class="hex">#E3E4E5</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-surface-page); border-bottom: 1px solid var(--color-border)"></div>
+            <div class="meta"><div class="name">surface-page</div><div class="hex">#F5F6F7</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-surface-muted); border-bottom: 1px solid var(--color-border)"></div>
+            <div class="meta"><div class="name">surface-muted</div><div class="hex">#F8F8F8</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-surface); border-bottom: 1px solid var(--color-border)"></div>
+            <div class="meta"><div class="name">surface</div><div class="hex">#FFFFFF</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Status Palette</h2>
+        <p class="section-desc">Semantic colors used for tags, banners, and state-driven UI. Each row pairs background and foreground.</p>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-success-bg); color: var(--color-status-success-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">success</div>
+            <div class="meta"><div class="name">status-success</div><div class="hex">bg #EAF3E6 / fg #1A7A3A</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-error-bg); color: var(--color-status-error-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">error</div>
+            <div class="meta"><div class="name">status-error</div><div class="hex">bg #FCE8E9 / fg #9B1419</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-critical-bg); color: var(--color-status-critical-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">critical</div>
+            <div class="meta"><div class="name">status-critical</div><div class="hex">bg #DE1C24 / fg #FFFFFF</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-info-bg); color: var(--color-status-info-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">info / active</div>
+            <div class="meta"><div class="name">status-info</div><div class="hex">bg #E6F1FC / fg #1A4C7A</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">pending</div>
+            <div class="meta"><div class="name">status-pending</div><div class="hex">bg #F1F1F2 / fg #515357</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-pending-approval-bg); color: var(--color-status-pending-approval-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">pending approval</div>
+            <div class="meta"><div class="name">status-pending-approval</div><div class="hex">bg #E1F3F8 / fg #00809E</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-paused-bg); color: var(--color-status-paused-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">paused</div>
+            <div class="meta"><div class="name">status-paused</div><div class="hex">bg #EFEBF2 / fg #63327E</div></div>
+          </div>
+          <div class="swatch">
+            <div class="chip" style="background: var(--color-status-superseded-bg); color: var(--color-status-superseded-fg); display: flex; align-items: center; justify-content: center; font-weight: 600;">superseded</div>
+            <div class="meta"><div class="name">status-superseded</div><div class="hex">bg #FFF9E9 / fg #CC851A</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Category Accents</h2>
+        <p class="section-desc">Six accent colors used to differentiate entity categories throughout the app. Each card mirrors the sidebar/icon/tag pattern.</p>
+        <div class="category-grid">
+          <div class="category-card" style="background: var(--color-category-rollout-plan-bg); --bar: var(--color-category-rollout-plan)">
+            <div class="name" style="color: var(--color-category-rollout-plan)">Rollout Plan</div>
+            <div class="hex">#004F9A</div>
+          </div>
+          <div class="category-card" style="background: var(--color-category-stage-progression-bg); --bar: var(--color-category-stage-progression)">
+            <div class="name" style="color: var(--color-category-stage-progression)">Stage Progression</div>
+            <div class="hex">#004D5F</div>
+          </div>
+          <div class="category-card" style="background: var(--color-category-prod-release-bg); --bar: var(--color-category-prod-release)">
+            <div class="name" style="color: var(--color-category-prod-release)">Production Release</div>
+            <div class="hex">#7A1A56</div>
+          </div>
+          <div class="category-card" style="background: var(--color-category-package-cert-bg); --bar: var(--color-category-package-cert)">
+            <div class="name" style="color: var(--color-category-package-cert)">Package Certification</div>
+            <div class="hex">#962300</div>
+          </div>
+          <div class="category-card" style="background: var(--color-category-stable-designation-bg); --bar: var(--color-category-stable-designation)">
+            <div class="name" style="color: var(--color-category-stable-designation)">Stable Designation</div>
+            <div class="hex">#3B1E4C</div>
+          </div>
+          <div class="category-card" style="background: var(--color-category-general-bg); --bar: var(--color-category-general)">
+            <div class="name" style="color: var(--color-category-general)">General</div>
+            <div class="hex">#000000</div>
+          </div>
+        </div>
+        <style>
+          .category-card::before { background: var(--bar); }
+        </style>
+      </section>
+
+      <section>
+        <h2>Typography</h2>
+        <p class="section-desc">Inter is the primary typeface (open-source, optimized for UI). JetBrains Mono is used for version badges and code-like text.</p>
+
+        <div class="type-specimen">
+          <div class="label">page-title / 700</div>
+          <div style="font-size: var(--font-size-page-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-page-title);">The quick brown fox jumps</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">display / 700</div>
+          <div style="font-size: var(--font-size-display); font-weight: var(--font-weight-bold);">The quick brown fox jumps</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">title / 700</div>
+          <div style="font-size: var(--font-size-title); font-weight: var(--font-weight-bold);">The quick brown fox jumps</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">subtitle / 600</div>
+          <div style="font-size: var(--font-size-subtitle); font-weight: var(--font-weight-semibold);">The quick brown fox jumps</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">body / 400</div>
+          <div style="font-size: var(--font-size-body); font-weight: var(--font-weight-regular);">The quick brown fox jumps over the lazy dog</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">small / 400</div>
+          <div style="font-size: var(--font-size-small); font-weight: var(--font-weight-regular);">The quick brown fox jumps over the lazy dog</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">caption / 400</div>
+          <div style="font-size: var(--font-size-caption); font-weight: var(--font-weight-regular);">The quick brown fox jumps over the lazy dog</div>
+        </div>
+        <div class="type-specimen">
+          <div class="label">mono / 500</div>
+          <div style="font-family: var(--font-family-mono); font-size: var(--font-size-small); font-weight: var(--font-weight-medium);">v2.18.4-rc.3 // package-id 8af910</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Spacing</h2>
+        <p class="section-desc">7-step scale, in pixels. Use for padding, margin, and flex/grid gaps.</p>
+        <div class="spacing-row"><div class="label">--space-1 (4px)</div><div class="bar" style="width: 4px"></div></div>
+        <div class="spacing-row"><div class="label">--space-2 (8px)</div><div class="bar" style="width: 8px"></div></div>
+        <div class="spacing-row"><div class="label">--space-3 (12px)</div><div class="bar" style="width: 12px"></div></div>
+        <div class="spacing-row"><div class="label">--space-4 (16px)</div><div class="bar" style="width: 16px"></div></div>
+        <div class="spacing-row"><div class="label">--space-5 (20px)</div><div class="bar" style="width: 20px"></div></div>
+        <div class="spacing-row"><div class="label">--space-6 (24px)</div><div class="bar" style="width: 24px"></div></div>
+        <div class="spacing-row"><div class="label">--space-8 (32px)</div><div class="bar" style="width: 32px"></div></div>
+      </section>
+
+      <section>
+        <h2>Elevation</h2>
+        <p class="section-desc">Four shadow levels plus the focus ring.</p>
+        <div class="demo-grid">
+          <div class="demo-card" style="box-shadow: var(--shadow-card); border-radius: var(--radius-md);">
+            <div class="demo-name">shadow-card</div>
+            <div class="demo-label">Default card resting state</div>
+          </div>
+          <div class="demo-card" style="box-shadow: var(--shadow-card-hover); border-radius: var(--radius-md);">
+            <div class="demo-name">shadow-card-hover</div>
+            <div class="demo-label">Card hover, interactive cards</div>
+          </div>
+          <div class="demo-card" style="box-shadow: var(--shadow-dropdown); border-radius: var(--radius-sm);">
+            <div class="demo-name">shadow-dropdown</div>
+            <div class="demo-label">Select menus, popovers</div>
+          </div>
+          <div class="demo-card" style="box-shadow: var(--shadow-overlay); border-radius: var(--radius-md);">
+            <div class="demo-name">shadow-overlay</div>
+            <div class="demo-label">Date pickers, drawers</div>
+          </div>
+          <div class="demo-card" style="box-shadow: var(--shadow-focus-ring); border-radius: var(--radius-sm); border-color: var(--color-brand);">
+            <div class="demo-name">shadow-focus-ring</div>
+            <div class="demo-label">Focused inputs</div>
+          </div>
+        </div>
+
+        <h3>Radius</h3>
+        <div class="demo-grid">
+          <div class="demo-card" style="border-radius: var(--radius-xs)">
+            <div class="demo-name">radius-xs</div>
+            <div class="demo-label">4px -- small tags</div>
+          </div>
+          <div class="demo-card" style="border-radius: var(--radius-sm)">
+            <div class="demo-name">radius-sm</div>
+            <div class="demo-label">8px -- inputs, selectors</div>
+          </div>
+          <div class="demo-card" style="border-radius: var(--radius-md)">
+            <div class="demo-name">radius-md</div>
+            <div class="demo-label">12px -- cards (most common)</div>
+          </div>
+          <div class="demo-card" style="border-radius: var(--radius-lg)">
+            <div class="demo-name">radius-lg</div>
+            <div class="demo-label">24px -- pill badges</div>
+          </div>
+          <div class="demo-card" style="border-radius: var(--radius-pill)">
+            <div class="demo-name">radius-pill</div>
+            <div class="demo-label">Full pill / chip</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Status Tags</h2>
+        <p class="section-desc">Every status tag rendered with its exact bg / fg / inset border-shadow.</p>
+        <div class="tag-grid">
+          <span class="tag" style="background: var(--color-status-info-bg); color: var(--color-status-info-fg); box-shadow: inset 0 0 0 1px var(--color-status-info-border)">stable</span>
+          <span class="tag" style="background: var(--color-status-success-bg); color: var(--color-status-success-fg); box-shadow: inset 0 0 0 1px var(--color-status-success-border)">certified</span>
+          <span class="tag" style="background: var(--color-status-error-bg); color: var(--color-status-error-fg); box-shadow: inset 0 0 0 1px var(--color-status-error-border)">uncertified</span>
+          <span class="tag" style="background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); box-shadow: inset 0 0 0 1px var(--color-status-pending-border)">scheduled</span>
+          <span class="tag" style="background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); box-shadow: inset 0 0 0 1px var(--color-status-pending-border)">pending</span>
+          <span class="tag" style="background: var(--color-status-pending-approval-bg); color: var(--color-status-pending-approval-fg); box-shadow: inset 0 0 0 1px var(--color-status-pending-approval-border)">pending_approval</span>
+          <span class="tag" style="background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); box-shadow: inset 0 0 0 1px var(--color-status-pending-border)">queued</span>
+          <span class="tag" style="background: var(--color-status-info-bg); color: var(--color-status-info-fg); box-shadow: inset 0 0 0 1px var(--color-status-info-border)">active</span>
+          <span class="tag" style="background: var(--color-status-info-bg); color: var(--color-status-info-fg); box-shadow: inset 0 0 0 1px var(--color-status-info-border)">in_progress</span>
+          <span class="tag" style="background: var(--color-status-paused-bg); color: var(--color-status-paused-fg); box-shadow: inset 0 0 0 1px var(--color-status-paused-border)">paused</span>
+          <span class="tag" style="background: var(--color-status-paused-bg); color: var(--color-status-paused-fg); box-shadow: inset 0 0 0 1px var(--color-status-paused-border)">suspended</span>
+          <span class="tag" style="background: var(--color-status-superseded-bg); color: var(--color-status-superseded-fg); box-shadow: inset 0 0 0 1px var(--color-status-superseded-border)">superseded</span>
+          <span class="tag" style="background: var(--color-status-success-bg); color: var(--color-status-success-fg); box-shadow: inset 0 0 0 1px var(--color-status-success-border)">successful</span>
+          <span class="tag" style="background: var(--color-status-success-bg); color: var(--color-status-success-fg); box-shadow: inset 0 0 0 1px var(--color-status-success-border)">completed</span>
+          <span class="tag" style="background: var(--color-status-error-bg); color: var(--color-status-error-fg); box-shadow: inset 0 0 0 1px var(--color-status-error-border)">cancelled</span>
+          <span class="tag" style="background: var(--color-status-error-bg); color: var(--color-status-error-fg); box-shadow: inset 0 0 0 1px var(--color-status-error-border)">failed</span>
+          <span class="tag" style="background: var(--color-status-critical-bg); color: var(--color-status-critical-fg); box-shadow: inset 0 0 0 1px var(--color-status-critical-border)">critical</span>
+          <span class="tag" style="background: var(--color-surface); color: var(--color-text-default-tag); box-shadow: inset 0 0 0 1px var(--color-text-default-tag)">default</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Open <code>SKILL.md</code> for the full design system reference.
+    </footer>
+  </body>
+</html>

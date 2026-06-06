@@ -1,0 +1,193 @@
+/* ============================================================================
+   FleetOps Design System Tokens
+   Product: FleetOps (Fleet Operations Platform)
+   Stack: React 18 + Ant Design v4 + Inter font
+   ============================================================================
+
+   Single source of truth for colors, typography, spacing, elevation, and
+   shape. Values are derived from the live application's stylesheets and
+   component constants.
+
+   Usage:
+     :root pulls in every token. Reference them as var(--token-name).
+   ============================================================================ */
+
+:root {
+  /* --------------------------------------------------------------------------
+     BRAND COLORS -- primary blue scale
+     -------------------------------------------------------------------------- */
+  --color-brand-max: #002d58;          /* darkest navy, max-contrast text on light */
+  --color-brand-dark: #004f9a;         /* selected menu items, selected filters */
+  --color-brand: #0071dc;              /* PRIMARY -- links, CTAs, active states */
+  --color-brand-low: #80b8ee;          /* secondary borders, decorative blue */
+  --color-brand-minimum: #e6f1fc;      /* selected backgrounds, light blue surfaces */
+
+  /* Focus + info accents */
+  --color-focus-ring: rgba(47, 111, 237, 0.15);
+  --color-info-blue: #096dd9;          /* in-progress, pending, open states */
+
+  /* --------------------------------------------------------------------------
+     NEUTRAL COLORS -- text + surface scale
+     -------------------------------------------------------------------------- */
+  --color-text-primary: #2e2f32;       /* primary text, icon fills */
+  --color-text-secondary: #46474a;     /* secondary text */
+  --color-text-subtle: #74767c;        /* muted/subtle text */
+  --color-text-muted: #595959;         /* filter labels */
+  --color-text-default-tag: #515357;   /* default tag/pill text */
+
+  --color-border: #e3e4e5;             /* universal border + divider color */
+  --color-border-input: #d9d9d9;       /* default input border */
+  --color-surface: #ffffff;            /* card / panel surface */
+  --color-surface-muted: #f8f8f8;      /* subtle background, scheduled state */
+  --color-surface-page: #f5f6f7;       /* page background */
+  --color-surface-alt: #f1f1f2;        /* alternative muted surface, queued state */
+
+  /* --------------------------------------------------------------------------
+     SEMANTIC STATUS COLORS -- bg / text / border triplets
+     Use these when rendering status tags, banners, or state-driven UI.
+     -------------------------------------------------------------------------- */
+
+  /* Success / completed / certified */
+  --color-status-success-bg: #eaf3e6;
+  --color-status-success-fg: #1a7a3a;
+  --color-status-success-border: #1a7a3a;
+  --color-status-success-strong: #1d5f02;
+  --color-status-success-fill: #2a8703;
+  --color-status-success-banner: #f4f9f2;
+
+  /* Error / cancelled / failed / uncertified */
+  --color-status-error-bg: #fce8e9;
+  --color-status-error-fg: #9b1419;
+  --color-status-error-border: #9b1419;
+  --color-status-error-fill: #de1c24;
+  --color-status-error-banner: #fdf4f4;
+
+  /* Critical (solid red, white text) */
+  --color-status-critical-bg: #de1c24;
+  --color-status-critical-fg: #ffffff;
+  --color-status-critical-border: #de1c24;
+
+  /* Info / active / in_progress / stable */
+  --color-status-info-bg: #e6f1fc;
+  --color-status-info-fg: #1a4c7a;
+  --color-status-info-border: #1a4c7a;
+  --color-status-info-banner: #f2f6ff;
+  --color-status-info-deploy-bg: #e3f2fd;
+
+  /* Pending / scheduled / queued (neutral) */
+  --color-status-pending-bg: #f1f1f2;
+  --color-status-pending-fg: #515357;
+  --color-status-pending-border: #515357;
+
+  /* Pending approval (teal) */
+  --color-status-pending-approval-bg: #e1f3f8;
+  --color-status-pending-approval-fg: #00809e;
+  --color-status-pending-approval-border: #00809e;
+
+  /* Paused / suspended (purple) */
+  --color-status-paused-bg: #efebf2;
+  --color-status-paused-fg: #63327e;
+  --color-status-paused-border: #63327e;
+  --color-status-paused-banner: #f7f5f9;
+
+  /* Superseded (amber) */
+  --color-status-superseded-bg: #fff9e9;
+  --color-status-superseded-fg: #cc851a;
+  --color-status-superseded-border: #cc851a;
+
+  /* Warning (amber/orange variants) */
+  --color-status-warning-fg: #b36a16;
+  --color-status-warning-strong: #9f2d00;
+  --color-status-warning-yellow: #ffc700;
+
+  /* --------------------------------------------------------------------------
+     CATEGORY ACCENTS
+     Use to color sidebars, icons, and tag borders by entity category.
+     -------------------------------------------------------------------------- */
+  --color-category-rollout-plan: #004f9a;
+  --color-category-stage-progression: #004d5f;
+  --color-category-prod-release: #7a1a56;
+  --color-category-package-cert: #962300;
+  --color-category-stable-designation: #3b1e4c;
+  --color-category-general: #000000;
+
+  --color-category-rollout-plan-bg: #e6f1fc;
+  --color-category-stage-progression-bg: #e1f3f8;
+  --color-category-prod-release-bg: #faeaf4;
+  --color-category-package-cert-bg: #fff0e6;
+  --color-category-stable-designation-bg: #efebf2;
+  --color-category-general-bg: #e3e4e5;
+
+  /* --------------------------------------------------------------------------
+     TYPOGRAPHY
+     Inter is a clean, open-source sans-serif optimized for UI.
+     JetBrains Mono is used for version badges and code-like text.
+     -------------------------------------------------------------------------- */
+  --font-family-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+
+  /* Size scale (rem-based, root = 16px) */
+  --font-size-caption: 0.75rem;        /* 12px -- captions, labels */
+  --font-size-small: 0.875rem;         /* 14px -- body, descriptions */
+  --font-size-body: 1rem;              /* 16px -- standard body */
+  --font-size-subtitle: 1.125rem;      /* 18px -- sub-headings */
+  --font-size-title: 1.25rem;          /* 20px -- section titles */
+  --font-size-page-title: 1.5rem;      /* 24px -- page titles */
+  --font-size-display: 1.75rem;        /* 28px -- large headings */
+  --font-size-metric: 2.75rem;         /* 44px -- metric numbers */
+
+  /* Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line heights */
+  --line-height-tight: 1.25rem;        /* 20px -- compact rows */
+  --line-height-body: 1.5rem;          /* 24px -- standard body */
+  --line-height-page-title: 36px;
+
+  /* --------------------------------------------------------------------------
+     SPACING SCALE
+     -------------------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Layout constants */
+  --layout-sidebar-width: 250px;
+  --layout-content-min-height: 85vh;
+
+  /* --------------------------------------------------------------------------
+     ELEVATION (shadows)
+     -------------------------------------------------------------------------- */
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
+  --shadow-card-hover: 0 4px 8px 0 rgba(0, 0, 0, 0.12);
+  --shadow-dropdown: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-overlay: 0 8px 24px 0 rgba(0, 0, 0, 0.12);
+  --shadow-focus-ring: 0 0 0 2px rgba(47, 111, 237, 0.15);
+
+  /* --------------------------------------------------------------------------
+     SHAPE (border radius)
+     -------------------------------------------------------------------------- */
+  --radius-xs: 4px;        /* small tags, badges */
+  --radius-sm: 8px;        /* inputs, selectors, dropdowns */
+  --radius-md: 12px;       /* cards (most common card radius) */
+  --radius-lg: 24px;       /* pill badges, rounded selectors */
+  --radius-pill: 9999px;   /* full pill chips, status bulbs */
+  --radius-circle: 50%;    /* circles, avatars, dots */
+
+  /* --------------------------------------------------------------------------
+     Z-INDEX
+     -------------------------------------------------------------------------- */
+  --z-base: 1;
+  --z-sticky: 10;          /* sticky headers, loading overlays */
+  --z-overlay: 1000;       /* full-page overlays */
+}

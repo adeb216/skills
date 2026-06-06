@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recipe: Entity Listing</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-family-sans);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  padding: var(--space-6);
+}
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); }
+.page-title { font-size: var(--font-size-page-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-page-title); }
+.btn { font-family: var(--font-family-sans); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); padding: 10px 20px; border-radius: var(--radius-sm); border: none; cursor: pointer; }
+.btn-primary { background: var(--color-brand); color: #fff; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text-primary); border: 1px solid var(--color-border); }
+.filter-bar { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.filter-dropdown { font-family: var(--font-family-sans); font-size: var(--font-size-small); padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); }
+.filter-chip { font-family: var(--font-family-sans); font-size: var(--font-size-caption); padding: 4px 12px; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); cursor: pointer; font-weight: var(--font-weight-medium); }
+.filter-chip--active { background: var(--color-brand-minimum); border-color: var(--color-brand); color: var(--color-brand-dark); }
+.filter-separator { color: var(--color-border); font-size: var(--font-size-caption); }
+.search-input { margin-left: auto; font-family: var(--font-family-sans); font-size: var(--font-size-small); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); width: 280px; }
+.card-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.deploy-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: var(--space-5); }
+.deploy-card--in-progress { border-left: 4px solid var(--color-brand); }
+.deploy-card--successful { border-left: 4px solid var(--color-status-success-fg); }
+.deploy-card--failed { border-left: 4px solid var(--color-status-error-fg); }
+.deploy-card--scheduled { border-left: 4px solid var(--color-text-subtle); }
+.deploy-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3); }
+.deploy-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
+.deploy-meta { display: flex; gap: var(--space-4); font-size: var(--font-size-caption); color: var(--color-text-secondary); margin-bottom: var(--space-3); }
+.tag { display: inline-block; font-family: var(--font-family-mono); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); padding: 2px 10px; border-radius: var(--radius-xs); }
+.tag--in-progress { background: var(--color-status-info-bg); color: var(--color-status-info-fg); box-shadow: inset 0 0 0 1px var(--color-status-info-fg); }
+.tag--successful { background: var(--color-status-success-bg); color: var(--color-status-success-fg); box-shadow: inset 0 0 0 1px var(--color-status-success-fg); }
+.tag--failed { background: var(--color-status-error-bg); color: var(--color-status-error-fg); box-shadow: inset 0 0 0 1px var(--color-status-error-fg); }
+.tag--scheduled { background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); box-shadow: inset 0 0 0 1px var(--color-status-pending-fg); }
+.wave-progress { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.wave-step { width: 28px; height: 28px; border-radius: var(--radius-circle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: var(--font-weight-bold); border: 2px solid var(--color-border); color: var(--color-text-subtle); }
+.wave-step--done { background: var(--color-status-success-bg); border-color: var(--color-status-success-fg); color: var(--color-status-success-fg); }
+.wave-step--active { background: var(--color-status-info-bg); border-color: var(--color-brand); color: var(--color-brand); }
+.wave-connector { width: 24px; height: 2px; background: var(--color-border); }
+.wave-connector--done { background: var(--color-status-success-fg); }
+.version-badge { font-family: var(--font-family-mono); font-size: var(--font-size-caption); background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2px 10px; }
+</style>
+</head>
+<body>
+<div class="page-header">
+  <div class="page-title">Rollouts</div>
+  <div style="display:flex;gap:var(--space-2);"><button class="btn btn-secondary">Refresh</button><button class="btn btn-primary">Start new rollout</button></div>
+</div>
+<div class="filter-bar">
+  <select class="filter-dropdown"><option>Package version: All</option><option>v3.2.1</option><option>v3.1.0</option></select>
+  <span class="filter-separator">|</span>
+  <span class="filter-chip filter-chip--active">All</span>
+  <span class="filter-chip">In Progress</span>
+  <span class="filter-chip">Failed</span>
+  <span class="filter-chip">Paused</span>
+  <span class="filter-chip">Scheduled</span>
+  <span class="filter-chip">Successful</span>
+  <input class="search-input" placeholder="Search Rollouts">
+</div>
+<div class="card-stack">
+  <div class="deploy-card deploy-card--in-progress">
+    <div class="deploy-header">
+      <div><div class="deploy-title">Edge Agent &mdash; Production Rollout</div><div class="deploy-meta"><span>ID: RL-20240615-001</span><span><span class="version-badge">v3.2.1</span></span><span>Started: Jun 15, 2024 at 9:00 AM</span></div></div>
+      <span class="tag tag--in-progress">IN_PROGRESS</span>
+    </div>
+    <div class="wave-progress">
+      <div class="wave-step wave-step--done">&#10003;</div><div class="wave-connector wave-connector--done"></div>
+      <div class="wave-step wave-step--done">&#10003;</div><div class="wave-connector wave-connector--done"></div>
+      <div class="wave-step wave-step--active">3</div><div class="wave-connector"></div>
+      <div class="wave-step">4</div><div class="wave-connector"></div><div class="wave-step">5</div>
+      <span style="font-size:var(--font-size-caption);color:var(--color-text-subtle);margin-left:var(--space-3);">Stage 3 of 5 &bull; 6,420 / 12,847 endpoints</span>
+    </div>
+  </div>
+  <div class="deploy-card deploy-card--successful">
+    <div class="deploy-header">
+      <div><div class="deploy-title">Edge Agent &mdash; US East Rollout</div><div class="deploy-meta"><span>ID: RL-20240610-003</span><span><span class="version-badge">v3.1.0</span></span><span>Completed: Jun 12, 2024</span></div></div>
+      <span class="tag tag--successful">SUCCESSFUL</span>
+    </div>
+    <div class="wave-progress">
+      <div class="wave-step wave-step--done">&#10003;</div><div class="wave-connector wave-connector--done"></div>
+      <div class="wave-step wave-step--done">&#10003;</div><div class="wave-connector wave-connector--done"></div>
+      <div class="wave-step wave-step--done">&#10003;</div>
+      <span style="font-size:var(--font-size-caption);color:var(--color-text-subtle);margin-left:var(--space-3);">3 of 3 stages &bull; 4,200 endpoints</span>
+    </div>
+  </div>
+  <div class="deploy-card deploy-card--failed">
+    <div class="deploy-header">
+      <div><div class="deploy-title">Config Scanner &mdash; Lab Trial</div><div class="deploy-meta"><span>ID: RL-20240608-007</span><span><span class="version-badge">v2.0.4</span></span><span>Failed: Jun 8, 2024</span></div></div>
+      <span class="tag tag--failed">FAILED</span>
+    </div>
+  </div>
+  <div class="deploy-card deploy-card--scheduled">
+    <div class="deploy-header">
+      <div><div class="deploy-title">Edge Agent &mdash; APAC Region</div><div class="deploy-meta"><span>ID: RL-20240620-002</span><span><span class="version-badge">v3.2.1</span></span><span>Scheduled: Jun 20, 2024 at 6:00 AM</span></div></div>
+      <span class="tag tag--scheduled">SCHEDULED</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

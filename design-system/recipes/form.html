@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recipe: Form Editor with Overview Rail</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-family-sans);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+.form-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-6);
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.form-title { font-size: var(--font-size-page-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-page-title); }
+.header-actions { display: flex; gap: var(--space-2); }
+.btn { font-family: var(--font-family-sans); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); padding: 10px 20px; border-radius: var(--radius-sm); border: none; cursor: pointer; }
+.btn-primary { background: var(--color-brand); color: #fff; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text-primary); border: 1px solid var(--color-border); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-body {
+  flex: 1; display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+.form-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+.form-section-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
+.form-field { margin-bottom: var(--space-4); }
+.form-label { display: block; font-size: var(--font-size-small); font-weight: var(--font-weight-medium); margin-bottom: var(--space-1); }
+.form-label .required { color: #ff4d4f; margin-left: 2px; }
+.form-input {
+  width: 100%; padding: 10px 12px; font-family: var(--font-family-sans);
+  font-size: var(--font-size-small); border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm); background: var(--color-surface);
+}
+.form-input:focus { outline: none; border-color: var(--color-brand); box-shadow: var(--shadow-focus-ring); }
+.form-textarea { min-height: 80px; resize: vertical; }
+.divider { height: 1px; background: var(--color-border); margin: var(--space-5) 0; }
+.wave-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.wave-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.wave-item--error { border-color: var(--color-status-error-fg); background: #FFF8F8; }
+.drag-handle { color: var(--color-text-subtle); cursor: grab; font-size: 16px; }
+.wave-number {
+  width: 28px; height: 28px; border-radius: var(--radius-circle);
+  background: var(--color-brand-minimum); color: var(--color-brand);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--font-size-caption); font-weight: var(--font-weight-bold);
+}
+.wave-name { flex: 1; font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+.wave-meta { font-size: var(--font-size-caption); color: var(--color-text-subtle); }
+.wave-status { font-size: var(--font-size-caption); }
+.wave-status--valid { color: var(--color-status-success-fg); }
+.wave-status--invalid { color: var(--color-status-error-fg); }
+.add-wave-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  padding: var(--space-3); border: 2px dashed var(--color-border);
+  border-radius: var(--radius-sm); color: var(--color-brand);
+  font-size: var(--font-size-small); font-weight: var(--font-weight-medium);
+  cursor: pointer; background: transparent;
+  width: 100%;
+}
+.add-wave-btn:hover { border-color: var(--color-brand-low); background: var(--color-brand-minimum); }
+.overview-rail {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  height: fit-content;
+  position: sticky; top: 80px;
+}
+.rail-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); }
+.rail-metric { margin-bottom: var(--space-4); }
+.rail-metric-label { font-size: var(--font-size-caption); color: var(--color-text-subtle); margin-bottom: var(--space-1); }
+.rail-metric-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); }
+.rail-divider { height: 1px; background: var(--color-border); margin: var(--space-4) 0; }
+.rail-stat { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) 0; font-size: var(--font-size-small); }
+.rail-stat-label { color: var(--color-text-secondary); }
+.rail-stat-value { font-weight: var(--font-weight-semibold); }
+.rail-progress-bar { height: 8px; background: var(--color-surface-alt); border-radius: var(--radius-xs); overflow: hidden; margin-top: var(--space-2); }
+.rail-progress-fill { height: 100%; background: var(--color-brand); border-radius: var(--radius-xs); }
+</style>
+</head>
+<body>
+<div class="form-header">
+  <div class="form-title">Edit Rollout Plan</div>
+  <div class="header-actions">
+    <button class="btn btn-secondary">Cancel</button>
+    <button class="btn btn-primary">Save Plan</button>
+  </div>
+</div>
+<div class="form-body">
+  <div class="form-card">
+    <div class="form-section-title">Plan Details</div>
+    <div class="form-field">
+      <label class="form-label">Plan Name<span class="required">*</span></label>
+      <input class="form-input" value="Production Rollout - Q2 2024">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Description</label>
+      <textarea class="form-input form-textarea">Phased rollout of Edge Agent v3.2.1 across all locations, starting with East region pilot sites.</textarea>
+    </div>
+    <div class="divider"></div>
+    <div class="form-section-title">Stages (5)</div>
+    <div class="wave-list">
+      <div class="wave-item">
+        <span class="drag-handle">&#9776;</span>
+        <span class="wave-number">1</span>
+        <span class="wave-name">Pilot Sites (East)</span>
+        <span class="wave-meta">50 locations &bull; 200 endpoints</span>
+        <span class="wave-status wave-status--valid">&#10003; Valid</span>
+      </div>
+      <div class="wave-item">
+        <span class="drag-handle">&#9776;</span>
+        <span class="wave-number">2</span>
+        <span class="wave-name">East Region Full</span>
+        <span class="wave-meta">420 locations &bull; 2,100 endpoints</span>
+        <span class="wave-status wave-status--valid">&#10003; Valid</span>
+      </div>
+      <div class="wave-item">
+        <span class="drag-handle">&#9776;</span>
+        <span class="wave-number">3</span>
+        <span class="wave-name">Central Region</span>
+        <span class="wave-meta">380 locations &bull; 1,900 endpoints</span>
+        <span class="wave-status wave-status--valid">&#10003; Valid</span>
+      </div>
+      <div class="wave-item wave-item--error">
+        <span class="drag-handle">&#9776;</span>
+        <span class="wave-number">4</span>
+        <span class="wave-name">West Region</span>
+        <span class="wave-meta">0 locations &bull; 0 endpoints</span>
+        <span class="wave-status wave-status--invalid">&#9888; Missing criteria</span>
+      </div>
+      <div class="wave-item">
+        <span class="drag-handle">&#9776;</span>
+        <span class="wave-number">5</span>
+        <span class="wave-name">APAC Expansion</span>
+        <span class="wave-meta">210 locations &bull; 840 endpoints</span>
+        <span class="wave-status wave-status--valid">&#10003; Valid</span>
+      </div>
+      <button class="add-wave-btn">+ Add Stage</button>
+    </div>
+  </div>
+  <div class="overview-rail">
+    <div class="rail-title">Plan Overview</div>
+    <div class="rail-metric">
+      <div class="rail-metric-label">Plan Name</div>
+      <div class="rail-metric-value" style="font-size:var(--font-size-body);">Production Rollout</div>
+    </div>
+    <div class="rail-metric">
+      <div class="rail-metric-label">Linked Package</div>
+      <div class="rail-metric-value" style="font-size:var(--font-size-body);">Edge Agent</div>
+    </div>
+    <div class="rail-divider"></div>
+    <div class="rail-stat"><span class="rail-stat-label">Total Stages</span><span class="rail-stat-value">5</span></div>
+    <div class="rail-stat"><span class="rail-stat-label">Total Locations</span><span class="rail-stat-value">1,060</span></div>
+    <div class="rail-stat"><span class="rail-stat-label">Total Endpoints</span><span class="rail-stat-value">5,040</span></div>
+    <div class="rail-stat"><span class="rail-stat-label">Completion</span><span class="rail-stat-value">4 / 5 valid</span></div>
+    <div class="rail-progress-bar"><div class="rail-progress-fill" style="width:80%;"></div></div>
+    <div class="rail-divider"></div>
+    <div class="rail-stat"><span class="rail-stat-label">Status</span><span class="rail-stat-value" style="color:var(--color-status-superseded-fg);">&#9888; Incomplete</span></div>
+  </div>
+</div>
+</body>
+</html>

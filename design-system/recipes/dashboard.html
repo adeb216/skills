@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recipe: Dashboard</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-family-sans);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  padding: var(--space-6);
+}
+.page-title {
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-page-title);
+  margin-bottom: var(--space-4);
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.action-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.action-card:hover { box-shadow: var(--shadow-card-hover); }
+.action-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.action-icon--blue { background: var(--color-brand-minimum); color: var(--color-brand); }
+.action-icon--green { background: var(--color-status-success-bg); color: var(--color-status-success-fg); }
+.action-icon--purple { background: var(--color-status-paused-bg); color: var(--color-status-paused-fg); }
+.action-icon--teal { background: var(--color-status-pending-approval-bg); color: var(--color-status-pending-approval-fg); }
+.action-label { font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); }
+.main-grid {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+.card-title { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); margin-bottom: var(--space-1); }
+.card-subtitle { font-size: var(--font-size-small); color: var(--color-text-secondary); margin-bottom: var(--space-4); }
+.chart-area { display: flex; gap: var(--space-6); align-items: flex-start; }
+.donut-placeholder {
+  width: 180px; height: 180px;
+  border-radius: var(--radius-circle);
+  border: 24px solid var(--color-brand);
+  border-top-color: var(--color-status-success-fg);
+  border-right-color: var(--color-brand-low);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.donut-center { font-size: var(--font-size-display); font-weight: var(--font-weight-bold); }
+.chart-table { flex: 1; }
+.chart-table table { width: 100%; border-collapse: collapse; }
+.chart-table th { text-align: left; font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-text-subtle); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+.chart-table td { font-size: var(--font-size-small); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+.version-badge { font-family: var(--font-family-mono); font-size: var(--font-size-caption); background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2px 10px; }
+.chart-footer { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-small); color: var(--color-status-warning-fg); margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.metrics-rail { display: flex; flex-direction: column; gap: var(--space-4); }
+.metric-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: var(--space-4); flex: 1; }
+.metric-card-title { font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
+.metric-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.metric-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-surface-muted); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.metric-label { font-size: var(--font-size-caption); color: var(--color-text-subtle); }
+.metric-value { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.pie-card { min-height: 320px; }
+.pie-placeholder {
+  width: 140px; height: 140px;
+  border-radius: var(--radius-circle);
+  border: 20px solid var(--color-brand);
+  border-top-color: var(--color-status-paused-fg);
+  border-right-color: var(--color-status-pending-approval-fg);
+  margin: var(--space-4) auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.pie-center { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); }
+.pie-center-label { font-size: var(--font-size-caption); color: var(--color-text-subtle); text-align: center; }
+</style>
+</head>
+<body>
+<div class="page-title">Dashboard</div>
+<div class="quick-actions">
+  <div class="action-card"><div class="action-icon action-icon--blue">+</div><span class="action-label">Start Rollout</span></div>
+  <div class="action-card"><div class="action-icon action-icon--green">&#9776;</div><span class="action-label">Create Rollout Plan</span></div>
+  <div class="action-card"><div class="action-icon action-icon--purple">&#9998;</div><span class="action-label">Manage Packages</span></div>
+  <div class="action-card"><div class="action-icon action-icon--teal">&#10003;</div><span class="action-label">View Approvals</span></div>
+</div>
+<div class="main-grid">
+  <div class="card">
+    <div class="card-title">Version Distribution</div>
+    <div class="card-subtitle">Tracking 4 versions across 12,847 endpoints</div>
+    <div class="chart-area">
+      <div class="donut-placeholder"><span class="donut-center">12,847</span></div>
+      <div class="chart-table">
+        <table>
+          <thead><tr><th>Version</th><th>Endpoints</th><th>Adoption</th></tr></thead>
+          <tbody>
+            <tr><td><span class="version-badge">v3.2.1</span></td><td>8,241</td><td>64.2%</td></tr>
+            <tr><td><span class="version-badge">v3.1.0</span></td><td>3,102</td><td>24.1%</td></tr>
+            <tr><td><span class="version-badge">v3.0.5</span></td><td>1,204</td><td>9.4%</td></tr>
+            <tr><td><span class="version-badge">v2.9.8</span></td><td>300</td><td>2.3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-footer">&#9888; 35.8% of endpoints are not on the current version</div>
+  </div>
+  <div class="metrics-rail">
+    <div class="metric-card">
+      <div class="metric-card-title">Operational Metrics</div>
+      <div class="card-subtitle">Key indicators across Edge Agent</div>
+      <div class="metric-row"><div class="metric-icon">&#9654;</div><div><div class="metric-label">Active Rollouts</div><div class="metric-value">3</div></div></div>
+      <div class="metric-row"><div class="metric-icon">&#9632;</div><div><div class="metric-label">Total Locations</div><div class="metric-value">4,218</div></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-card-title">Insights</div>
+      <div style="font-size:var(--font-size-small);color:var(--color-text-subtle);">Insights will be available soon with enhanced system event tracking.</div>
+    </div>
+  </div>
+</div>
+<div class="bottom-grid">
+  <div class="card pie-card">
+    <div class="card-title">Pending Approvals</div>
+    <div class="card-subtitle">Items awaiting authorization before rollout</div>
+    <div class="pie-placeholder"><div style="text-align:center"><div class="pie-center">7</div><div class="pie-center-label">Total</div></div></div>
+    <div class="chart-footer">&#128339; Oldest Pending: <strong>3 days ago</strong></div>
+  </div>
+  <div class="card pie-card">
+    <div class="card-title">Agent Health</div>
+    <div class="card-subtitle">Endpoint connectivity status for Edge Agent</div>
+    <div class="pie-placeholder" style="border-color:var(--color-status-success-fg);border-top-color:var(--color-status-error-fg);"><div style="text-align:center"><div class="pie-center">94%</div><div class="pie-center-label">Healthy</div></div></div>
+    <div class="chart-footer" style="color:var(--color-status-warning-strong);">&#9888; <strong>Unhealthy:</strong> No ping received in last 30 min</div>
+  </div>
+</div>
+</body>
+</html>

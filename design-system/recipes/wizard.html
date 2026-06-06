@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recipe: Multi-Step Wizard</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-family-sans);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+.wizard-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-6);
+  display: flex; align-items: center; gap: var(--space-4);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.close-btn {
+  width: 36px; height: 36px; border-radius: var(--radius-circle);
+  border: 1px solid var(--color-border); background: var(--color-surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; color: var(--color-text-primary);
+}
+.wizard-title { font-size: var(--font-size-page-title); font-weight: var(--font-weight-bold); }
+.header-separator { width: 1px; height: 32px; background: var(--color-border); }
+.stepper { display: flex; align-items: center; gap: var(--space-2); }
+.step-item { display: flex; align-items: center; gap: var(--space-2); }
+.step-dot {
+  width: 24px; height: 24px; border-radius: var(--radius-circle);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: var(--font-weight-bold);
+  border: 2px solid var(--color-border); color: var(--color-text-subtle);
+}
+.step-dot--done { background: var(--color-status-success-bg); border-color: var(--color-status-success-fg); color: var(--color-status-success-fg); }
+.step-dot--active { background: var(--color-brand-minimum); border-color: var(--color-brand); color: var(--color-brand); }
+.step-label { font-size: var(--font-size-caption); color: var(--color-text-subtle); }
+.step-label--active { color: var(--color-brand); font-weight: var(--font-weight-medium); }
+.step-label--done { color: var(--color-status-success-fg); }
+.step-connector { width: 32px; height: 2px; background: var(--color-border); }
+.step-connector--done { background: var(--color-status-success-fg); }
+.wizard-body {
+  flex: 1; display: grid;
+  grid-template-columns: 4fr 1fr;
+  background: var(--color-surface);
+}
+.wizard-main { padding: var(--space-6); border-right: 1px solid var(--color-border); }
+.section-title { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); margin-bottom: var(--space-1); }
+.section-desc { font-size: var(--font-size-small); color: var(--color-text-secondary); margin-bottom: var(--space-4); }
+.divider { height: 1px; background: var(--color-border); margin-bottom: var(--space-5); }
+.radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.radio-card {
+  border: 2px solid var(--color-border); border-radius: var(--radius-md);
+  padding: var(--space-5); cursor: pointer; transition: border-color 0.15s;
+}
+.radio-card:hover { border-color: var(--color-brand-low); }
+.radio-card--selected { border-color: var(--color-brand); background: var(--color-brand-minimum); }
+.radio-card-title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
+.radio-card-desc { font-size: var(--font-size-small); color: var(--color-text-secondary); }
+.radio-dot {
+  width: 18px; height: 18px; border-radius: var(--radius-circle);
+  border: 2px solid var(--color-border); margin-bottom: var(--space-3);
+}
+.radio-dot--selected { border-color: var(--color-brand); background: var(--color-brand); box-shadow: inset 0 0 0 3px #fff; }
+.wizard-rail { padding: var(--space-5); }
+.rail-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); margin-bottom: var(--space-1); }
+.rail-subtitle { font-size: var(--font-size-small); color: var(--color-text-secondary); margin-bottom: var(--space-4); }
+.rail-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+}
+.rail-item--active { background: var(--color-brand-minimum); }
+.rail-item--default { background: var(--color-surface-muted); }
+.rail-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; border: 1px solid var(--color-border);
+}
+.rail-icon--active { border-color: #99C6F1; background: var(--color-brand-minimum); color: var(--color-brand); }
+.rail-label { font-size: var(--font-size-caption); color: var(--color-text-subtle); }
+.rail-value { font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+.wizard-footer {
+  border-top: 1px solid var(--color-border); background: var(--color-surface);
+  padding: var(--space-4) var(--space-6);
+  display: grid; grid-template-columns: 4fr 1fr;
+  position: sticky; bottom: 0; z-index: var(--z-sticky);
+}
+.footer-actions { display: flex; justify-content: space-between; align-items: center; }
+.btn { font-family: var(--font-family-sans); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); padding: 12px 24px; border-radius: var(--radius-sm); border: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); }
+.btn-primary { background: var(--color-brand); color: #fff; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text-primary); border: 1px solid var(--color-border); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="wizard-header">
+  <button class="close-btn">&times;</button>
+  <span class="wizard-title">Create New Rollout</span>
+  <div class="header-separator"></div>
+  <div class="stepper">
+    <div class="step-item"><div class="step-dot step-dot--done">&#10003;</div><span class="step-label step-label--done">Environment</span></div>
+    <div class="step-connector step-connector--done"></div>
+    <div class="step-item"><div class="step-dot step-dot--active">2</div><span class="step-label step-label--active">Package Version</span></div>
+    <div class="step-connector"></div>
+    <div class="step-item"><div class="step-dot">3</div><span class="step-label">Endpoints</span></div>
+    <div class="step-connector"></div>
+    <div class="step-item"><div class="step-dot">4</div><span class="step-label">Schedule</span></div>
+    <div class="step-connector"></div>
+    <div class="step-item"><div class="step-dot">5</div><span class="step-label">Review</span></div>
+  </div>
+</div>
+<div class="wizard-body">
+  <div class="wizard-main">
+    <div class="section-title">Select Version</div>
+    <div class="section-desc">Choose the version of this package to deploy.</div>
+    <div class="divider"></div>
+    <div class="radio-cards">
+      <div class="radio-card radio-card--selected">
+        <div class="radio-dot radio-dot--selected"></div>
+        <div class="radio-card-title">v3.2.1 <span style="font-family:var(--font-family-mono);font-size:var(--font-size-caption);background:var(--color-status-info-bg);color:var(--color-status-info-fg);padding:2px 8px;border-radius:var(--radius-xs);margin-left:8px;">STABLE</span></div>
+        <div class="radio-card-desc">Released Jun 10, 2024 &bull; 8,241 endpoints</div>
+      </div>
+      <div class="radio-card">
+        <div class="radio-dot"></div>
+        <div class="radio-card-title">v3.1.0 <span style="font-family:var(--font-family-mono);font-size:var(--font-size-caption);background:var(--color-status-success-bg);color:var(--color-status-success-fg);padding:2px 8px;border-radius:var(--radius-xs);margin-left:8px;">CERTIFIED</span></div>
+        <div class="radio-card-desc">Released Jun 1, 2024 &bull; 3,102 endpoints</div>
+      </div>
+      <div class="radio-card">
+        <div class="radio-dot"></div>
+        <div class="radio-card-title">v3.0.5 <span style="font-family:var(--font-family-mono);font-size:var(--font-size-caption);background:var(--color-status-success-bg);color:var(--color-status-success-fg);padding:2px 8px;border-radius:var(--radius-xs);margin-left:8px;">CERTIFIED</span></div>
+        <div class="radio-card-desc">Released May 20, 2024 &bull; 1,204 endpoints</div>
+      </div>
+      <div class="radio-card">
+        <div class="radio-dot"></div>
+        <div class="radio-card-title">v2.9.8 <span style="font-family:var(--font-family-mono);font-size:var(--font-size-caption);background:var(--color-status-error-bg);color:var(--color-status-error-fg);padding:2px 8px;border-radius:var(--radius-xs);margin-left:8px;">UNCERTIFIED</span></div>
+        <div class="radio-card-desc">Released Apr 15, 2024 &bull; 300 endpoints</div>
+      </div>
+    </div>
+  </div>
+  <div class="wizard-rail">
+    <div class="rail-title">Overview</div>
+    <div class="rail-subtitle">Summary of your Rollout</div>
+    <div style="height:1px;background:var(--color-border);margin-bottom:var(--space-4);"></div>
+    <div class="rail-item rail-item--default"><div class="rail-icon">&#9889;</div><div><div class="rail-label">Linked Package</div><div class="rail-value">Edge Agent</div></div></div>
+    <div class="rail-item rail-item--default"><div class="rail-icon">&#9881;</div><div><div class="rail-label">Environment</div><div class="rail-value">Production</div></div></div>
+    <div class="rail-item rail-item--active"><div class="rail-icon rail-icon--active">&#9997;</div><div><div class="rail-label">Package Version</div><div class="rail-value">v3.2.1</div></div></div>
+    <div class="rail-item rail-item--default"><div class="rail-icon">&#128187;</div><div><div class="rail-label">Endpoints</div><div class="rail-value">&mdash;</div></div></div>
+    <div class="rail-item rail-item--default"><div class="rail-icon">&#128197;</div><div><div class="rail-label">Schedule</div><div class="rail-value">&mdash;</div></div></div>
+  </div>
+</div>
+<div class="wizard-footer">
+  <div class="footer-actions">
+    <button class="btn btn-secondary">&larr; Back</button>
+    <button class="btn btn-primary">Continue &rarr;</button>
+  </div>
+  <div></div>
+</div>
+</body>
+</html>
